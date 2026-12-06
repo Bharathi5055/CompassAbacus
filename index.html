@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMPASS ABACUS — Nautical Arithmetic &amp; Navigation Puzzle</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Background Ocean Chart & Storm Overlay -->
+  <div id="ocean-backdrop" aria-hidden="true">
+    <svg class="chart-grid-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="nautical-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(45, 212, 191, 0.08)" stroke-width="1"/>
+          <path d="M 40 0 L 40 80 M 0 40 L 80 40" fill="none" stroke="rgba(212, 160, 23, 0.04)" stroke-width="0.7" stroke-dasharray="3 5"/>
+        </pattern>
+        <radialGradient id="ocean-vignette" cx="50%" cy="50%" r="70%">
+          <stop offset="0%" stop-color="rgba(15, 118, 110, 0.14)"/>
+          <stop offset="65%" stop-color="rgba(8, 24, 43, 0.55)"/>
+          <stop offset="100%" stop-color="rgba(4, 13, 25, 0.92)"/>
+        </radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#nautical-grid)"/>
+      <!-- Rhumb lines radiating from decorative chart centers -->
+      <g stroke="rgba(212, 160, 23, 0.08)" stroke-width="1">
+        <line x1="220" y1="720" x2="1600" y2="120"/>
+        <line x1="220" y1="720" x2="1180" y2="0"/>
+        <line x1="220" y1="720" x2="1600" y2="540"/>
+        <line x1="1380" y1="180" x2="0" y2="780"/>
+        <line x1="1380" y1="180" x2="400" y2="900"/>
+        <line x1="1380" y1="180" x2="0" y2="320"/>
+      </g>
+      <!-- Subtle depth contour arcs -->
+      <g fill="none" stroke="rgba(45, 212, 191, 0.07)" stroke-width="1.5" stroke-dasharray="8 6">
+        <circle cx="220" cy="720" r="240"/>
+        <circle cx="220" cy="720" r="420"/>
+        <circle cx="1380" cy="180" r="260"/>
+        <circle cx="1380" cy="180" r="460"/>
+      </g>
+      <rect width="1600" height="900" fill="url(#ocean-vignette)"/>
+    </svg>
+    <div id="storm-layer" class="storm-layer hidden">
+      <div class="storm-rain"></div>
+      <div class="storm-flash" id="storm-flash"></div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app" class="app-shell">
+    <!-- Persistent Global Corner Controls (visible on non-HUD screens) -->
+    <div id="global-utility-bar" class="global-utility-bar">
+      <button id="btn-sound-global" class="btn btn-icon" title="Toggle Sound" aria-label="Toggle Sound">
+        <span class="icon-sound-on">🔊</span>
+        <span class="icon-sound-off hidden">🔇</span>
+      </button>
+      <button id="btn-fullscreen-global" class="btn btn-icon" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+        ⛶
+      </button>
+    </div>
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen active" aria-label="Home Screen">
+      <div class="home-layout">
+        <div class="home-visual-column">
+          <div class="home-emblem-card">
+            <!-- Hero Compass & Abacus SVG Emblem -->
+            <svg class="hero-compass-svg" viewBox="0 0 360 360" aria-hidden="true">
+              <defs>
+                <radialGradient id="brass-ring" cx="50%" cy="50%" r="50%">
+                  <stop offset="70%" stop-color="#b47b0c"/>
+                  <stop offset="86%" stop-color="#f5c451"/>
+                  <stop offset="100%" stop-color="#7c5206"/>
+                </radialGradient>
+                <radialGradient id="dial-face" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#133454"/>
+                  <stop offset="85%" stop-color="#08182b"/>
+                  <stop offset="100%" stop-color="#040d19"/>
+                </radialGradient>
+              </defs>
+              <circle cx="180" cy="180" r="168" fill="url(#brass-ring)"/>
+              <circle cx="180" cy="180" r="154" fill="url(#dial-face)" stroke="#d4a017" stroke-width="2"/>
+              <circle cx="180" cy="180" r="126" fill="none" stroke="rgba(45, 212, 191, 0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="180" cy="180" r="90" fill="none" stroke="rgba(212, 160, 23, 0.25)" stroke-width="1"/>
+              <!-- Cardinal Points -->
+              <g fill="#f8f1dc" font-family="Georgia, serif" font-weight="bold" font-size="18" text-anchor="middle">
+                <text x="180" y="48" fill="#f5c451">N</text>
+                <text x="314" y="186">E</text>
+                <text x="180" y="324">S</text>
+                <text x="46" y="186">W</text>
+              </g>
+              <!-- Decorative Abacus Rods inside Compass -->
+              <g opacity="0.88">
+                <rect x="112" y="114" width="136" height="132" rx="8" fill="rgba(13, 37, 63, 0.85)" stroke="#d4a017" stroke-width="3"/>
+                <line x1="114" y1="158" x2="246" y2="158" stroke="#f5c451" stroke-width="4"/>
+                <line x1="142" y1="116" x2="142" y2="244" stroke="#b47b0c" stroke-width="3"/>
+                <line x1="180" y1="116" x2="180" y2="244" stroke="#b47b0c" stroke-width="3"/>
+                <line x1="218" y1="116" x2="218" y2="244" stroke="#b47b0c" stroke-width="3"/>
+                <!-- Beads -->
+                <ellipse cx="142" cy="136" rx="13" ry="8" fill="#2dd4bf" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="180" cy="144" rx="13" ry="8" fill="#f5c451" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="218" cy="136" rx="13" ry="8" fill="#2dd4bf" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="142" cy="176" rx="13" ry="8" fill="#f5c451" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="142" cy="194" rx="13" ry="8" fill="#f5c451" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="180" cy="176" rx="13" ry="8" fill="#2dd4bf" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="180" cy="218" rx="13" ry="8" fill="#2dd4bf" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="218" cy="176" rx="13" ry="8" fill="#f5c451" stroke="#08182b" stroke-width="1.5"/>
+                <ellipse cx="218" cy="194" rx="13" ry="8" fill="#f5c451" stroke="#08182b" stroke-width="1.5"/>
+              </g>
+              <!-- Spinning Azimuth Needle Overlay -->
+              <g class="hero-needle-spin">
+                <polygon points="180,28 188,180 180,192 172,180" fill="#ef4444" opacity="0.88"/>
+                <polygon points="180,332 188,180 180,168 172,180" fill="#f8f1dc" opacity="0.72"/>
+                <circle cx="180" cy="180" r="10" fill="#f5c451" stroke="#08182b" stroke-width="2"/>
+              </g>
+            </svg>
+            <div class="home-stats-strip">
+              <div class="stat-chip">
+                <span class="stat-label">Voyage Progress</span>
+                <span id="home-progress-text" class="stat-value">0 / 10 Levels</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-label">Best Score</span>
+                <span id="home-best-score" class="stat-value">0</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-label">Puzzles Solved</span>
+                <span id="home-puzzles-solved" class="stat-value">0 / 20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-content-column">
+          <div class="nautical-badge">NAUTICAL ARITHMETIC EXPEDITION</div>
+          <h1 class="game-title">COMPASS <span>ABACUS</span></h1>
+          <p class="game-subtitle">
+            Command the brass azimuth-needle abacus rig aboard the <em>HMS Meridian</em>.
+            Calculate bearings, balance multi-column tidal sums, manage the central steam pressure gauge,
+            and steer through fierce declination storms across 10 charted voyages.
+          </p>
+
+          <div class="home-feature-pills">
+            <span class="feature-pill">10 Unlockable Voyages</span>
+            <span class="feature-pill">20 Navigation Puzzles</span>
+            <span class="feature-pill">Draggable Soroban Beads</span>
+            <span class="feature-pill">Live Azimuth &amp; Pressure Rig</span>
+          </div>
+
+          <div class="home-actions">
+            <button id="btn-play" class="btn btn-primary btn-xl">
+              <span class="btn-icon-lead">⚓</span> Set Sail (Play)
+            </button>
+            <button id="btn-level-select" class="btn btn-secondary btn-lg">
+              <span>🗺️</span> Voyage Map (10 Levels)
+            </button>
+            <button id="btn-instructions" class="btn btn-outline btn-lg">
+              <span>📜</span> Navigator's Manual
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. INSTRUCTIONS SCREEN ==================== -->
+    <section id="screen-instructions" class="screen" aria-label="Instructions">
+      <div class="screen-container wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="section-kicker">NAVIGATOR'S MANUAL</span>
+            <h2>How to Operate the Compass Abacus Rig</h2>
+          </div>
+          <button id="btn-back-from-instructions" class="btn btn-secondary">← Back to Port</button>
+        </div>
+
+        <div class="instructions-grid">
+          <article class="manual-card">
+            <div class="manual-icon">🧮</div>
+            <h3>1. Heaven &amp; Earth Beads</h3>
+            <p>
+              Each vertical brass rod represents a decimal place (<strong>1000s, 100s, 10s, 1s</strong>).
+              Slide beads <strong>toward the center brass beam</strong> to activate them:
+            </p>
+            <ul>
+              <li><strong>Upper Heaven Bead (Teal):</strong> Worth <strong>5</strong> units when slid <em>down</em> to the beam.</li>
+              <li><strong>Lower Earth Beads (Gold):</strong> Worth <strong>1</strong> unit each when slid <em>up</em> to the beam.</li>
+              <li><strong>Drag or Click:</strong> Drag beads smoothly along any rod, or simply click/tap a bead to snap it into position.</li>
+            </ul>
+          </article>
+
+          <article class="manual-card">
+            <div class="manual-icon">🧭</div>
+            <h3>2. Azimuth Compass Needle</h3>
+            <p>
+              As you move beads, your rig's live numerical value turns the <strong>Azimuth Compass Needle</strong>
+              to plot your ship's heading (in degrees or nautical units).
+            </p>
+            <ul>
+              <li>Watch the <strong>Teal Target Marker</strong> on the compass ring.</li>
+              <li>Some challenges ask for an exact <strong>Total Value</strong>; others require matching <strong>Individual Column Balances</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="manual-card">
+            <div class="manual-icon">⏲️</div>
+            <h3>3. Central Pressure Gauge &amp; Timer</h3>
+            <p>
+              Every calculation runs against the <strong>Ship's Ledger Timer</strong> while monitoring boiler pressure:
+            </p>
+            <ul>
+              <li>Incorrect answers surge the <strong>Pressure Gauge (+25 to +35 PSI)</strong>.</li>
+              <li>If pressure hits <strong>100 PSI</strong> or the ledger timer expires, the rig locks and you must retry the challenge.</li>
+              <li>Faster solves and low pressure earn generous <strong>Navigator Score Bonuses</strong>!</li>
+            </ul>
+          </article>
+
+          <article class="manual-card">
+            <div class="manual-icon">⛈️</div>
+            <h3>4. Declination Storms (Levels 8–10)</h3>
+            <p>
+              In deep-sea storm voyages, magnetic interference introduces two hazards:
+            </p>
+            <ul>
+              <li><strong>Magnetic Declination Offset:</strong> Adjust your plotted bearing by the stated East/West variation before locking the rig.</li>
+              <li><strong>Storm Gusts:</strong> Periodic squalls shake the ship and can nudge an earth bead unless you brace or solve swiftly!</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-start-from-instructions" class="btn btn-primary btn-lg">Open Voyage Map →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LEVEL SELECTION SCREEN ==================== -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="screen-container wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="section-kicker">CHARTED EXPEDITION · 10 LEVELS · 20 PUZZLES</span>
+            <h2>Select Your Voyage</h2>
+          </div>
+          <div class="header-actions">
+            <button id="btn-reset-progress" class="btn btn-danger-outline" title="Reset saved progress">Reset Progress</button>
+            <button id="btn-back-from-levels" class="btn btn-secondary">← Home</button>
+          </div>
+        </div>
+
+        <div id="levels-grid" class="levels-grid">
+          <!-- Populated dynamically by game.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-label="Gameplay">
+      <!-- Top HUD Header -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <button id="btn-hud-map" class="btn btn-secondary btn-sm" title="Return to Voyage Map">🗺️ Map</button>
+          <div class="hud-title-block">
+            <span id="hud-level-badge" class="hud-kicker">LEVEL 1 OF 10</span>
+            <h2 id="hud-level-title" class="hud-level-name">Basic Abacus Introduction</h2>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-metric">
+            <span class="metric-label">CHALLENGE</span>
+            <span id="hud-challenge-counter" class="metric-value">1 / 2 (Global 1/20)</span>
+          </div>
+          <div class="hud-metric timer-metric" id="hud-timer-box">
+            <span class="metric-label">LEDGER TIMER</span>
+            <span id="hud-timer" class="metric-value">01:30</span>
+            <div class="timer-bar-track">
+              <div id="hud-timer-bar" class="timer-bar-fill"></div>
+            </div>
+          </div>
+          <div class="hud-metric">
+            <span class="metric-label">SCORE</span>
+            <span id="hud-score" class="metric-value gold-text">0</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-pause" class="btn btn-secondary btn-sm" title="Pause Game">⏸ Pause</button>
+          <button id="btn-restart-challenge" class="btn btn-secondary btn-sm" title="Restart Current Level">↻ Restart</button>
+          <button id="btn-sound-hud" class="btn btn-icon btn-sm" title="Toggle Sound">
+            <span class="icon-sound-on">🔊</span>
+            <span class="icon-sound-off hidden">🔇</span>
+          </button>
+          <button id="btn-fullscreen-hud" class="btn btn-icon btn-sm" title="Toggle Fullscreen">⛶</button>
+        </div>
+      </header>
+
+      <!-- Main 3-Zone Bridge Console -->
+      <main class="bridge-workspace">
+        <!-- LEFT PANEL: Navigation Chart & Azimuth Compass -->
+        <aside class="bridge-panel chart-panel">
+          <div class="panel-subhead">
+            <span class="badge-teal" id="challenge-type-badge">PUZZLE #1</span>
+            <span class="difficulty-stars" id="challenge-difficulty">★☆☆☆☆</span>
+          </div>
+
+          <div class="mission-scroll">
+            <h3 id="challenge-title" class="mission-title">Calibrate the First Bearing</h3>
+            <p id="challenge-prompt" class="mission-prompt">
+              Slide the beads to match the target bearing.
+            </p>
+            <div id="challenge-equation-box" class="equation-box">
+              <!-- Math expression / step clue -->
+            </div>
+          </div>
+
+          <!-- Declination / Storm Status Box (shown when active) -->
+          <div id="storm-status-card" class="storm-status-card hidden">
+            <div class="storm-card-header">
+              <span>⛈️ DECLINATION STORM ACTIVE</span>
+              <span id="storm-declination-badge" class="declination-pill">+0°</span>
+            </div>
+            <p id="storm-status-text" class="storm-status-text">
+              Magnetic interference detected. Factor declination into your calculation.
+            </p>
+            <div id="storm-gust-warning" class="gust-warning hidden">
+              ⚡ SQUALL GUST INCOMING — STABILIZE RIG!
+            </div>
+          </div>
+
+          <!-- Main Azimuth Compass -->
+          <div class="azimuth-compass-box">
+            <div class="compass-header">
+              <span>AZIMUTH COMPASS</span>
+              <span id="compass-readout" class="compass-deg">000°</span>
+            </div>
+            <div class="compass-svg-wrap">
+              <svg id="azimuth-compass-svg" viewBox="0 0 240 240" aria-label="Azimuth Compass">
+                <defs>
+                  <radialGradient id="hud-dial-bg" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#133454"/>
+                    <stop offset="100%" stop-color="#061220"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="120" cy="120" r="114" fill="#b47b0c"/>
+                <circle cx="120" cy="120" r="106" fill="url(#hud-dial-bg)" stroke="#f5c451" stroke-width="2"/>
+                <g id="compass-ticks" stroke="rgba(248, 241, 220, 0.45)" stroke-width="1.5"></g>
+                <g fill="#f5c451" font-family="Georgia, serif" font-weight="bold" font-size="13" text-anchor="middle">
+                  <text x="120" y="34">N 0°</text>
+                  <text x="204" y="124">E 90°</text>
+                  <text x="120" y="214">S 180°</text>
+                  <text x="36" y="124">W 270°</text>
+                </g>
+                <!-- Target Bearing Marker -->
+                <g id="compass-target-marker" transform="rotate(0 120 120)">
+                  <polygon points="120,16 127,30 113,30" fill="#2dd4bf" stroke="#040d19" stroke-width="1"/>
+                  <line x1="120" y1="30" x2="120" y2="120" stroke="rgba(45, 212, 191, 0.35)" stroke-width="2" stroke-dasharray="4 4"/>
+                </g>
+                <!-- Live Azimuth Needle -->
+                <g id="compass-live-needle" transform="rotate(0 120 120)">
+                  <polygon points="120,24 126,120 120,132 114,120" fill="#ef4444"/>
+                  <polygon points="120,216 126,120 120,108 114,120" fill="#f8f1dc"/>
+                  <circle cx="120" cy="120" r="8" fill="#f5c451" stroke="#08182b" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+            <div class="compass-legend">
+              <span><i class="dot-red"></i> Rig Heading</span>
+              <span id="compass-target-label"><i class="dot-teal"></i> Target: --</span>
+            </div>
+          </div>
+
+          <div class="chart-actions">
+            <button id="btn-hint" class="btn btn-outline btn-sm">💡 Navigator Hint (-50 pts)</button>
+            <div id="hint-banner" class="hint-banner hidden"></div>
+          </div>
+        </aside>
+
+        <!-- CENTER/RIGHT PANEL: Pressure Gauge + Interactive Abacus Rig -->
+        <section class="bridge-panel rig-panel">
+          <!-- Top Instrument Strip: Central Pressure Gauge & Rig Readout -->
+          <div class="instruments-strip">
+            <!-- Central Pressure Gauge -->
+            <div class="pressure-gauge-card" id="pressure-gauge-card">
+              <div class="gauge-dial-wrap">
+                <svg id="pressure-gauge-svg" viewBox="0 0 200 130" aria-label="Central Pressure Gauge">
+                  <path d="M 22 108 A 78 78 0 0 1 178 108" fill="none" stroke="#1e3a5f" stroke-width="16" stroke-linecap="round"/>
+                  <!-- Safe / Warn / Danger Arcs -->
+                  <path d="M 22 108 A 78 78 0 0 1 100 30" fill="none" stroke="#14b8a6" stroke-width="12" stroke-linecap="round"/>
+                  <path d="M 100 30 A 78 78 0 0 1 155 53" fill="none" stroke="#f5c451" stroke-width="12"/>
+                  <path d="M 155 53 A 78 78 0 0 1 178 108" fill="none" stroke="#ef4444" stroke-width="12" stroke-linecap="round"/>
+                  <!-- Needle -->
+                  <g id="pressure-needle" transform="rotate(-90 100 108)">
+                    <polygon points="100,36 104,108 96,108" fill="#f8f1dc"/>
+                    <circle cx="100" cy="108" r="9" fill="#d4a017" stroke="#08182b" stroke-width="2"/>
+                  </g>
+                  <text x="20" y="125" fill="#94a3b8" font-size="11" font-weight="bold">0</text>
+                  <text x="92" y="20" fill="#f5c451" font-size="11" font-weight="bold">50</text>
+                  <text x="166" y="125" fill="#ef4444" font-size="11" font-weight="bold">100</text>
+                </svg>
+              </div>
+              <div class="gauge-info">
+                <span class="gauge-label">CENTRAL PRESSURE GAUGE</span>
+                <div class="gauge-psi-row">
+                  <span id="pressure-value" class="gauge-psi">0 PSI</span>
+                  <span id="pressure-status-pill" class="pressure-pill safe">NOMINAL</span>
+                </div>
+                <div class="gauge-subtext" id="pressure-subtext">Mistakes surge +25 PSI. 100 PSI triggers lockout!</div>
+              </div>
+            </div>
+
+            <!-- Live Rig Readout Card -->
+            <div class="rig-readout-card">
+              <div class="readout-block">
+                <span class="readout-label">RIG TOTAL VALUE</span>
+                <span id="rig-total-value" class="readout-number">0</span>
+              </div>
+              <div class="readout-divider"></div>
+              <div class="readout-block">
+                <span class="readout-label" id="target-mode-label">GOAL MODE</span>
+                <span id="target-mode-summary" class="readout-goal">Match Total</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Azimuth-Needle Abacus Frame -->
+          <div class="abacus-stage">
+            <div id="abacus-rig" class="abacus-rig" role="application" aria-label="Interactive Abacus">
+              <!-- Columns generated dynamically by abacus.js -->
+            </div>
+          </div>
+
+          <!-- Feedback Banner + Submit Controls -->
+          <div class="rig-controls-footer">
+            <div id="feedback-banner" class="feedback-banner" aria-live="polite">
+              Slide or click beads to calculate, then lock your bearing.
+            </div>
+            <div class="rig-action-buttons">
+              <button id="btn-clear-rig" class="btn btn-secondary btn-lg">⟲ Clear Beads</button>
+              <button id="btn-submit-rig" class="btn btn-primary btn-lg">⚓ Lock Bearing &amp; Submit</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ==================== OVERLAYS & MODALS ==================== -->
+
+    <!-- Pre-Level Briefing Modal -->
+    <div id="modal-briefing" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+      <div class="modal-card briefing-card">
+        <div class="modal-kicker" id="briefing-kicker">VOYAGE 1 · BASIC ABACUS</div>
+        <h2 id="briefing-title">Harbor Calibration</h2>
+        <p id="briefing-desc" class="modal-body-text"></p>
+        <div class="briefing-specs">
+          <div class="spec-item">
+            <span class="spec-label">Challenges</span>
+            <span id="briefing-challenges" class="spec-val">2 Puzzles</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Ledger Timer</span>
+            <span id="briefing-timer" class="spec-val">90s / puzzle</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Rig Columns</span>
+            <span id="briefing-columns" class="spec-val">3 Rods</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Hazard</span>
+            <span id="briefing-hazard" class="spec-val">Calm Seas</span>
+          </div>
+        </div>
+        <div class="briefing-tip" id="briefing-tip"></div>
+        <div class="modal-actions">
+          <button id="btn-briefing-back" class="btn btn-secondary">Back to Map</button>
+          <button id="btn-briefing-start" class="btn btn-primary btn-lg">Begin Voyage ⚓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="modal-pause" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card compact-card">
+        <div class="modal-kicker">VOYAGE PAUSED</div>
+        <h2 id="pause-title">All Hands Stand By</h2>
+        <p class="modal-body-text">Ledger timer and storm squalls are paused while you review your instruments.</p>
+        <div class="modal-actions stacked">
+          <button id="btn-resume" class="btn btn-primary btn-lg">▶ Resume Voyage</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">↻ Restart Level</button>
+          <button id="btn-pause-manual" class="btn btn-outline">📜 View Manual</button>
+          <button id="btn-pause-map" class="btn btn-danger-outline">🗺️ Exit to Voyage Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge Fail / Overpressure / Timeout Modal -->
+    <div id="modal-fail" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fail-title">
+      <div class="modal-card compact-card danger-card">
+        <div class="modal-kicker danger-text" id="fail-kicker">BOILER OVERPRESSURE</div>
+        <h2 id="fail-title">Rig Locked at 100 PSI!</h2>
+        <p id="fail-reason" class="modal-body-text"></p>
+        <div class="modal-actions">
+          <button id="btn-fail-map" class="btn btn-secondary">Voyage Map</button>
+          <button id="btn-fail-retry" class="btn btn-primary btn-lg">↻ Retry Challenge</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Modal -->
+    <div id="modal-level-complete" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="modal-card celebration-card">
+        <div class="modal-kicker gold-text" id="complete-kicker">VOYAGE COMPLETE</div>
+        <h2 id="complete-title">Harbor Cleared!</h2>
+        <div class="stars-showcase" id="complete-stars">★★★</div>
+        <div class="score-breakdown">
+          <div class="breakdown-row">
+            <span>Puzzle Score</span>
+            <strong id="complete-base-score">0</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Time &amp; Pressure Bonus</span>
+            <strong id="complete-bonus-score">0</strong>
+          </div>
+          <div class="breakdown-row total">
+            <span>Total Level Score</span>
+            <strong id="complete-total-score">0</strong>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-complete-replay" class="btn btn-secondary">↻ Replay Level</button>
+          <button id="btn-complete-map" class="btn btn-outline">🗺️ Voyage Map</button>
+          <button id="btn-complete-next" class="btn btn-primary btn-lg">Next Voyage →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grand Victory Modal (All 10 Levels Complete) -->
+    <div id="modal-victory" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card victory-card">
+        <div class="modal-kicker gold-text">ALL 10 VOYAGES &amp; 20 PUZZLES CONQUERED</div>
+        <h2 id="victory-title">🏆 Grand Master Navigator!</h2>
+        <p class="modal-body-text">
+          You have mastered the Compass Abacus across calm seas, high-pressure boilers, and fierce declination storms.
+          The <em>HMS Meridian</em> salutes your command!
+        </p>
+        <div class="victory-stats">
+          <div class="v-stat">
+            <span class="v-label">GRAND SCORE</span>
+            <span id="victory-total-score" class="v-val">0</span>
+          </div>
+          <div class="v-stat">
+            <span class="v-label">LEVELS CLEARED</span>
+            <span class="v-val">10 / 10</span>
+          </div>
+          <div class="v-stat">
+            <span class="v-label">PUZZLES SOLVED</span>
+            <span class="v-val">20 / 20</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-victory-map" class="btn btn-secondary">🗺️ Voyage Map</button>
+          <button id="btn-victory-replay" class="btn btn-primary btn-lg">⚓ Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded in dependency order so game runs cleanly via file:// or http:// -->
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/abacus.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
