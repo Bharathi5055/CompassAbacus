@@ -53,6 +53,7 @@
     mistakesThisLevel: 0,
     mistakesThisChallenge: 0,
     streak: 0,
+    steamValveUsed: false,
     pressure: 0,
     timeLeft: 90,
     timeLimit: 90,
@@ -128,6 +129,7 @@
     pressureNeedle: document.getElementById('pressure-needle'),
     pressureValue: document.getElementById('pressure-value'),
     pressureStatusPill: document.getElementById('pressure-status-pill'),
+    btnSteamValve: document.getElementById('btn-steam-valve'),
     pressureSubtext: document.getElementById('pressure-subtext'),
     rigTotalValue: document.getElementById('rig-total-value'),
     targetModeLabel: document.getElementById('target-mode-label'),
@@ -304,6 +306,7 @@
     session.levelBonusScore = 0;
     session.mistakesThisLevel = 0;
     session.mistakesThisChallenge = 0;
+    session.steamValveUsed = false;
     session.pressure = lvl.startPressure || 0;
     updateStreakUI();
     loadChallenge(0);
@@ -426,6 +429,11 @@
     } else {
       el.pressureStatusPill.classList.add('safe');
       el.pressureStatusPill.textContent = 'NOMINAL';
+    }
+
+    if (el.btnSteamValve) {
+      el.btnSteamValve.disabled = session.steamValveUsed || p <= 0;
+      el.btnSteamValve.textContent = session.steamValveUsed ? '💨 Valve Used' : '💨 Vent −25 PSI';
     }
   }
 
@@ -824,6 +832,17 @@
       abacus.reset();
     });
     el.btnSubmitRig.addEventListener('click', submitAnswer);
+
+    if (el.btnSteamValve) {
+      el.btnSteamValve.addEventListener('click', () => {
+        if (session.locked || session.paused || session.steamValveUsed || session.pressure <= 0) return;
+        session.steamValveUsed = true;
+        session.pressure = Math.max(0, session.pressure - 25);
+        Audio.playClick();
+        updatePressureUI();
+        setFeedback('💨 Emergency Steam Valve released! Boiler pressure dropped by 25 PSI.', 'success');
+      });
+    }
 
     el.btnHint.addEventListener('click', () => {
       if (session.locked || session.paused || session.hintUsed) return;

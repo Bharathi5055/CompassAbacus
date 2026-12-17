@@ -217,6 +217,12 @@ html, body {
   padding: 8px 14px;
 }
 
+.btn-xs {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
 .btn-icon {
   width: 44px;
   height: 44px;
