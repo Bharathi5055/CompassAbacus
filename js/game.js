@@ -21,7 +21,11 @@
       levelStars: {},
       levelBestScores: {},
       solvedGlobals: [],
-      bestTotalScore: 0
+      bestTotalScore: 0,
+      totalSubmissions: 0,
+      correctSubmissions: 0,
+      fastestSolveSec: null,
+      bestStreak: 0
     };
   }
 
@@ -88,6 +92,9 @@
     homeProgress: document.getElementById('home-progress-text'),
     homeBestScore: document.getElementById('home-best-score'),
     homePuzzlesSolved: document.getElementById('home-puzzles-solved'),
+    homeAccuracy: document.getElementById('home-accuracy'),
+    homeFastestSolve: document.getElementById('home-fastest-solve'),
+    homeBestStreak: document.getElementById('home-best-streak'),
 
     // Level select
     levelsGrid: document.getElementById('levels-grid'),
@@ -236,6 +243,19 @@
     el.homeProgress.textContent = `${save.completedLevels.length} / ${LEVELS.length} Levels`;
     el.homeBestScore.textContent = save.bestTotalScore.toLocaleString();
     el.homePuzzlesSolved.textContent = `${save.solvedGlobals.length} / 20`;
+    if (el.homeAccuracy) {
+      el.homeAccuracy.textContent = save.totalSubmissions > 0
+        ? `${Math.round((save.correctSubmissions / save.totalSubmissions) * 100)}%`
+        : '--';
+    }
+    if (el.homeFastestSolve) {
+      el.homeFastestSolve.textContent = typeof save.fastestSolveSec === 'number'
+        ? `${save.fastestSolveSec.toFixed(1)}s`
+        : '--';
+    }
+    if (el.homeBestStreak) {
+      el.homeBestStreak.textContent = String(save.bestStreak || 0);
+    }
   }
 
   function renderLevelGrid() {
@@ -653,6 +673,7 @@
     const ch = lvl.challenges[session.currentChallengeIdx];
     const currentTotal = abacus.getTotal();
     const currentDigits = abacus.getColumnDigits();
+    save.totalSubmissions = (save.totalSubmissions || 0) + 1;
 
     let isCorrect = false;
     if (ch.mode === 'columns') {
@@ -699,8 +720,14 @@
 
     if (!save.solvedGlobals.includes(ch.globalId)) {
       save.solvedGlobals.push(ch.globalId);
-      persistSave();
     }
+    save.correctSubmissions = (save.correctSubmissions || 0) + 1;
+    save.bestStreak = Math.max(save.bestStreak || 0, session.streak);
+    const solveElapsed = Math.max(0.1, session.timeLimit - session.timeLeft);
+    if (typeof save.fastestSolveSec !== 'number' || solveElapsed < save.fastestSolveSec) {
+      save.fastestSolveSec = Number(solveElapsed.toFixed(1));
+    }
+    persistSave();
 
     setFeedback(`✓ BEARING LOCKED! +${earnedBase + timeBonus} pts (${mult}x streak · Pressure vented -20 PSI)`, 'success');
 
