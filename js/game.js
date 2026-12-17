@@ -59,6 +59,9 @@
     timeLimit: 90,
     paused: false,
     locked: false,
+    practiceMode: false,
+    practiceCols: 3,
+    practiceDrill: null,
     hintUsed: false,
     tickHandle: null,
     lastTickMs: 0,
@@ -120,7 +123,10 @@
     compassTargetMarker: document.getElementById('compass-target-marker'),
     compassTargetLabel: document.getElementById('compass-target-label'),
 
-    // Hint
+    // Hint & Practice
+    practiceControls: document.getElementById('practice-controls'),
+    btnPracticeCols: document.getElementById('btn-practice-cols'),
+    btnPracticeDrill: document.getElementById('btn-practice-drill'),
     btnHint: document.getElementById('btn-hint'),
     hintBanner: document.getElementById('hint-banner'),
 
@@ -297,7 +303,72 @@
     el.modalBriefing.classList.remove('hidden');
   }
 
+  function startPracticeMode(cols) {
+    hideAllModals();
+    stopLoop();
+    session.practiceMode = true;
+    session.practiceCols = cols === 4 ? 4 : 3;
+    session.paused = false;
+    session.locked = false;
+    session.pressure = 0;
+    loadPracticeDrill();
+    showScreen('game');
+  }
+
+  function loadPracticeDrill() {
+    const cols = session.practiceCols;
+    const maxVal = cols === 4 ? 4999 : 499;
+    const a = Math.floor(Math.random() * maxVal) + 12;
+    const b = Math.floor(Math.random() * (maxVal - 10)) + 10;
+    const isAdd = Math.random() >= 0.4;
+    const answer = isAdd ? a + b : Math.max(a, b) - Math.min(a, b);
+    const expr = isAdd ? `${a} + ${b} = ?` : `${Math.max(a, b)} − ${Math.min(a, b)} = ?`;
+    const targetDeg = ((answer % 360) + 360) % 360;
+
+    session.practiceDrill = {
+      globalId: 0,
+      mode: 'total',
+      targetTotal: answer,
+      azimuthTarget: targetDeg,
+      hint: `Target value is ${answer.toLocaleString()}. Set each rod from left to right to match ${answer}.`
+    };
+    session.currentTargetDeg = targetDeg;
+    session.hintUsed = false;
+
+    el.hudLevelBadge.textContent = 'FREE-PLAY SANDBOX';
+    el.hudLevelTitle.textContent = `Practice Rig (${cols} Rods)`;
+    el.hudChallengeCounter.textContent = 'Untimed Drill';
+    el.hudTimer.textContent = '∞ FREE';
+    el.hudTimerBar.style.width = '100%';
+    el.hudTimerBox.classList.remove('urgent');
+    el.hudScore.textContent = save.bestTotalScore.toLocaleString();
+
+    el.challengeTypeBadge.textContent = 'PRACTICE DRILL';
+    el.challengeDifficulty.textContent = cols === 4 ? '4 RODS' : '3 RODS';
+    el.challengeTitle.textContent = 'Free-Play Arithmetic Drill';
+    el.challengePrompt.textContent = 'Experiment freely with beads or solve the drill below with zero pressure penalty.';
+    el.challengeEquationBox.textContent = expr;
+    el.targetModeLabel.textContent = 'TARGET MODE';
+    el.targetModeSummary.textContent = 'Practice Drill';
+
+    el.practiceControls.classList.remove('hidden');
+    el.stormLayer.classList.add('hidden');
+    el.stormStatusCard.classList.add('hidden');
+    el.hintBanner.classList.add('hidden');
+    el.btnHint.disabled = false;
+    el.pressureSubtext.textContent = 'Sandbox mode: no pressure surge or timer lockout.';
+    el.compassTargetMarker.setAttribute('transform', `rotate(${targetDeg} 120 120)`);
+    el.compassTargetLabel.innerHTML = `<i class="dot-teal"></i> Target: ${String(targetDeg).padStart(3, '0')}°`;
+
+    abacus.configure(cols, null);
+    abacus.setLocked(false);
+    updatePressureUI();
+    setFeedback('Practice mode active — slide beads freely or solve the drill!', 'neutral');
+  }
+
   function startLevelSession() {
+    session.practiceMode = false;
+    if (el.practiceControls) el.practiceControls.classList.add('hidden');
     const lvl = LEVELS[session.currentLevelIdx];
     hideAllModals();
     session.currentChallengeIdx = 0;
@@ -559,6 +630,23 @@
   function submitAnswer() {
     if (session.locked || session.paused) return;
 
+    if (session.practiceMode) {
+      const ch = session.practiceDrill;
+      if (!ch) return;
+      if (abacus.getTotal() === ch.targetTotal) {
+        Audio.playSuccess();
+        setFeedback(`✓ Correct! ${ch.targetTotal.toLocaleString()} matched! Generating a new drill...`, 'success');
+        setTimeout(() => {
+          if (session.practiceMode) loadPracticeDrill();
+        }, 900);
+      } else {
+        Audio.playError();
+        abacus.shake();
+        setFeedback(`Rig reads ${abacus.getTotal().toLocaleString()}. Keep adjusting (no penalty in Practice Mode).`, 'error');
+      }
+      return;
+    }
+
     const lvl = LEVELS[session.currentLevelIdx];
     const ch = lvl.challenges[session.currentChallengeIdx];
     const currentTotal = abacus.getTotal();
@@ -765,6 +853,24 @@
       showScreen('levels');
     });
 
+    document.getElementById('btn-practice').addEventListener('click', () => {
+      Audio.playClick();
+      startPracticeMode(3);
+    });
+
+    if (el.btnPracticeCols) {
+      el.btnPracticeCols.addEventListener('click', () => {
+        Audio.playClick();
+        startPracticeMode(session.practiceCols === 3 ? 4 : 3);
+      });
+    }
+    if (el.btnPracticeDrill) {
+      el.btnPracticeDrill.addEventListener('click', () => {
+        Audio.playClick();
+        loadPracticeDrill();
+      });
+    }
+
     document.getElementById('btn-instructions').addEventListener('click', () => {
       Audio.playClick();
       showScreen('instructions');
@@ -822,7 +928,11 @@
     });
     document.getElementById('btn-restart-challenge').addEventListener('click', () => {
       Audio.playClick();
-      startLevelSession();
+      if (session.practiceMode) {
+        loadPracticeDrill();
+      } else {
+        startLevelSession();
+      }
     });
 
     // Rig action buttons
@@ -847,8 +957,9 @@
     el.btnHint.addEventListener('click', () => {
       if (session.locked || session.paused || session.hintUsed) return;
       Audio.playClick();
-      const lvl = LEVELS[session.currentLevelIdx];
-      const ch = lvl.challenges[session.currentChallengeIdx];
+      const ch = session.practiceMode
+        ? session.practiceDrill
+        : LEVELS[session.currentLevelIdx].challenges[session.currentChallengeIdx];
       session.hintUsed = true;
       el.btnHint.disabled = true;
       el.hintBanner.textContent = `💡 ${ch.hint}`;
