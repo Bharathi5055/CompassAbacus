@@ -1701,6 +1701,43 @@ html, body {
   cursor: pointer;
 }
 
+/* ==================== HIGH-CONTRAST ACCESSIBILITY MODE ==================== */
+
+body.high-contrast {
+  --navy-950: #000000;
+  --navy-900: #050b14;
+  --navy-800: #0a1626;
+  --navy-700: #11243d;
+  --cream-100: #ffffff;
+  --cream-200: #ffffff;
+  --cream-300: #f3f4f6;
+  --gold-400: #ffd400;
+  --teal-400: #00f5d4;
+}
+
+body.high-contrast .bridge-panel,
+body.high-contrast .modal-card,
+body.high-contrast .level-card,
+body.high-contrast .manual-card,
+body.high-contrast .hud-metric {
+  border-width: 2px;
+  border-color: #ffd400;
+}
+
+body.high-contrast .bead-heaven {
+  background: #00f5d4;
+  border: 2.5px solid #ffffff;
+}
+
+body.high-contrast .bead-earth {
+  background: #ffd400;
+  border: 2.5px solid #ffffff;
+}
+
+body.high-contrast .bead.active {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 14px #00f5d4;
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 
 @media (max-width: 1220px) {

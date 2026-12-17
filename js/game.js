@@ -190,8 +190,24 @@
   // Instantiate AbacusRig
   const abacus = new global.AbacusRig(el.abacusRigEl, handleRigChange);
 
+  function applySavedContrast() {
+    try {
+      const hc = localStorage.getItem('compass_abacus_high_contrast') === 'true';
+      document.body.classList.toggle('high-contrast', hc);
+    } catch (e) {}
+  }
+
+  function toggleHighContrast() {
+    const next = !document.body.classList.contains('high-contrast');
+    document.body.classList.toggle('high-contrast', next);
+    try {
+      localStorage.setItem('compass_abacus_high_contrast', String(next));
+    } catch (e) {}
+  }
+
   // ---------- Initialization ----------
   function init() {
+    applySavedContrast();
     buildCompassTicks();
     const slider = document.getElementById('volume-slider');
     const volText = document.getElementById('volume-value');
@@ -978,6 +994,14 @@
       btn.addEventListener('click', () => {
         Audio.playClick();
         toggleFullscreen();
+      });
+    });
+
+    [document.getElementById('btn-contrast-global'), document.getElementById('btn-contrast-hud')].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        Audio.playClick();
+        toggleHighContrast();
       });
     });
 
