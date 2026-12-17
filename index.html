@@ -291,6 +291,7 @@
         </div>
 
         <div class="hud-right">
+          <button id="btn-shortcuts-hud" class="btn btn-icon btn-sm" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">?</button>
           <button id="btn-pause" class="btn btn-secondary btn-sm" title="Pause Game">⏸ Pause</button>
           <button id="btn-restart-challenge" class="btn btn-secondary btn-sm" title="Restart Current Level">↻ Restart</button>
           <button id="btn-sound-hud" class="btn btn-icon btn-sm" title="Toggle Sound">
@@ -574,6 +575,27 @@
         <div class="modal-actions">
           <button id="btn-victory-map" class="btn btn-secondary">🗺️ Voyage Map</button>
           <button id="btn-victory-replay" class="btn btn-primary btn-lg">⚓ Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Quick-Reference Modal -->
+    <div id="modal-shortcuts" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="modal-card">
+        <div class="modal-kicker">BRIDGE QUICK REFERENCE</div>
+        <h2 id="shortcuts-title">Controls &amp; Keyboard Shortcuts</h2>
+        <div class="shortcuts-grid">
+          <div class="shortcut-row"><kbd>1</kbd>–<kbd>4</kbd> or <kbd>←</kbd>/<kbd>→</kbd><span>Select abacus column rod</span></div>
+          <div class="shortcut-row"><kbd>↑</kbd> / <kbd>↓</kbd><span>Increment / decrement active rod (+1 / −1)</span></div>
+          <div class="shortcut-row"><kbd>5</kbd><span>Toggle Heaven bead (worth 5)</span></div>
+          <div class="shortcut-row"><kbd>C</kbd> / <kbd>Backspace</kbd><span>Clear all beads on rig</span></div>
+          <div class="shortcut-row"><kbd>H</kbd><span>Reveal Navigator Hint (−50 pts)</span></div>
+          <div class="shortcut-row"><kbd>Enter</kbd><span>Lock Bearing &amp; Submit answer</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>Pause / Resume voyage</span></div>
+          <div class="shortcut-row"><kbd>?</kbd><span>Open / Close this shortcuts guide</span></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-shortcuts-close" class="btn btn-primary" type="button">Got It ⚓</button>
         </div>
       </div>
     </div>

@@ -174,7 +174,8 @@
     btnCompleteNext: document.getElementById('btn-complete-next'),
 
     modalVictory: document.getElementById('modal-victory'),
-    victoryTotalScore: document.getElementById('victory-total-score')
+    victoryTotalScore: document.getElementById('victory-total-score'),
+    modalShortcuts: document.getElementById('modal-shortcuts')
   };
 
   // Instantiate AbacusRig
@@ -228,6 +229,7 @@
     el.modalFail.classList.add('hidden');
     el.modalComplete.classList.add('hidden');
     el.modalVictory.classList.add('hidden');
+    if (el.modalShortcuts) el.modalShortcuts.classList.add('hidden');
   }
 
   function updateHomeStats() {
@@ -1044,6 +1046,16 @@
       openLevelBriefing(0);
     });
 
+    // Shortcuts modal
+    document.getElementById('btn-shortcuts-hud').addEventListener('click', () => {
+      Audio.playClick();
+      el.modalShortcuts.classList.remove('hidden');
+    });
+    document.getElementById('btn-shortcuts-close').addEventListener('click', () => {
+      Audio.playClick();
+      el.modalShortcuts.classList.add('hidden');
+    });
+
     // Keyboard shortcuts: Enter submits, Escape pauses/resumes, rods 1-4 + arrows
     window.addEventListener('keydown', (e) => {
       if (!el.screens.game.classList.contains('active')) return;
@@ -1051,6 +1063,15 @@
       if (!el.modalFail.classList.contains('hidden')) return;
       if (!el.modalComplete.classList.contains('hidden')) return;
       if (!el.modalVictory.classList.contains('hidden')) return;
+
+      if (e.key === '?') {
+        el.modalShortcuts.classList.toggle('hidden');
+        return;
+      }
+      if (!el.modalShortcuts.classList.contains('hidden')) {
+        if (e.key === 'Escape') el.modalShortcuts.classList.add('hidden');
+        return;
+      }
 
       if (e.key === 'Escape') {
         if (session.paused) resumeGame();
