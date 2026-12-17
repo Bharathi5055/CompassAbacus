@@ -53,6 +53,7 @@
     selectColumn(colIdx) {
       if (colIdx < 0 || colIdx >= this.columnCount) return;
       this.selectedCol = colIdx;
+      this._updateSelectedVisual();
     }
 
     setColumnDigit(colIdx, digit) {
@@ -214,6 +215,8 @@
 
         const domInfo = {
           colIndex: c,
+          colEl,
+          headerEl,
           digitSpan,
           targetChip,
           miniNeedle: miniSvg.querySelector('.mini-needle'),
@@ -224,6 +227,11 @@
         };
         this.domCols.push(domInfo);
 
+        headerEl.addEventListener('click', () => {
+          if (this.locked) return;
+          this.selectColumn(c);
+        });
+
         this._bindHeavenEvents(domInfo);
         for (let b = 0; b < 4; b++) {
           this._bindEarthEvents(domInfo, b);
@@ -231,7 +239,10 @@
       }
 
       // Position beads after layout settles
-      requestAnimationFrame(() => this._updateAllVisuals());
+      requestAnimationFrame(() => {
+        this._updateAllVisuals();
+        this._updateSelectedVisual();
+      });
     }
 
     _getHeavenBounds(domInfo) {
@@ -416,6 +427,15 @@
           ? `✓ Target: ${this.targetColumns[c]}`
           : `Target: ${this.targetColumns[c]}`;
       }
+      this._updateSelectedVisual();
+    }
+
+    _updateSelectedVisual() {
+      this.domCols.forEach((dom, idx) => {
+        if (dom.colEl) {
+          dom.colEl.classList.toggle('selected', idx === this.selectedCol);
+        }
+      });
     }
 
     _updateAllVisuals() {
