@@ -19,6 +19,7 @@
       this.columns = [];
       this.domCols = [];
       this.locked = false;
+      this.selectedCol = 0;
 
       this._resizeHandler = () => this.relayout();
       window.addEventListener('resize', this._resizeHandler);
@@ -27,6 +28,7 @@
     configure(columnCount, targetColumns) {
       this.columnCount = columnCount === 4 ? 4 : 3;
       this.targetColumns = Array.isArray(targetColumns) ? targetColumns.slice() : null;
+      this.selectedCol = 0;
       this.columns = Array.from({ length: this.columnCount }, () => ({
         heaven: false,
         earth: 0
@@ -46,6 +48,41 @@
 
     setLocked(flag) {
       this.locked = Boolean(flag);
+    }
+
+    selectColumn(colIdx) {
+      if (colIdx < 0 || colIdx >= this.columnCount) return;
+      this.selectedCol = colIdx;
+    }
+
+    setColumnDigit(colIdx, digit) {
+      if (this.locked || colIdx < 0 || colIdx >= this.columnCount) return false;
+      const clamped = Math.max(0, Math.min(9, Math.round(digit)));
+      this.columns[colIdx].heaven = clamped >= 5;
+      this.columns[colIdx].earth = clamped % 5;
+      this.selectedCol = colIdx;
+      this._updateColumnVisual(colIdx);
+      this._notify();
+      return true;
+    }
+
+    adjustColumn(colIdx, delta) {
+      if (this.locked || colIdx < 0 || colIdx >= this.columnCount) return false;
+      const current = (this.columns[colIdx].heaven ? 5 : 0) + this.columns[colIdx].earth;
+      const next = Math.max(0, Math.min(9, current + delta));
+      if (next === current) return false;
+      global.CompassAudio.playBead(Math.abs(delta) >= 5);
+      return this.setColumnDigit(colIdx, next);
+    }
+
+    toggleColumnHeaven(colIdx) {
+      if (this.locked || colIdx < 0 || colIdx >= this.columnCount) return false;
+      this.columns[colIdx].heaven = !this.columns[colIdx].heaven;
+      this.selectedCol = colIdx;
+      global.CompassAudio.playBead(true);
+      this._updateColumnVisual(colIdx);
+      this._notify();
+      return true;
     }
 
     getColumnDigits() {

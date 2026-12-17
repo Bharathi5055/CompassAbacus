@@ -871,7 +871,7 @@
       openLevelBriefing(0);
     });
 
-    // Keyboard shortcuts: Enter submits, Escape pauses/resumes
+    // Keyboard shortcuts: Enter submits, Escape pauses/resumes, rods 1-4 + arrows
     window.addEventListener('keydown', (e) => {
       if (!el.screens.game.classList.contains('active')) return;
       if (!el.modalBriefing.classList.contains('hidden')) return;
@@ -882,8 +882,38 @@
       if (e.key === 'Escape') {
         if (session.paused) resumeGame();
         else pauseGame();
-      } else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
+        return;
+      }
+      if (session.paused || session.locked) return;
+
+      if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
         submitAnswer();
+      } else if (e.key >= '1' && e.key <= '4') {
+        const idx = Number(e.key) - 1;
+        if (idx < abacus.columnCount) {
+          abacus.selectColumn(idx);
+          Audio.playClick();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        abacus.selectColumn(Math.max(0, abacus.selectedCol - 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        abacus.selectColumn(Math.min(abacus.columnCount - 1, abacus.selectedCol + 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        abacus.adjustColumn(abacus.selectedCol, 1);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        abacus.adjustColumn(abacus.selectedCol, -1);
+      } else if (e.key === '5') {
+        abacus.toggleColumnHeaven(abacus.selectedCol);
+      } else if (e.key === 'c' || e.key === 'C' || e.key === 'Backspace') {
+        e.preventDefault();
+        Audio.playBead(false);
+        abacus.reset();
+      } else if ((e.key === 'h' || e.key === 'H') && !el.btnHint.disabled) {
+        el.btnHint.click();
       }
     });
   }
