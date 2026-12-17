@@ -644,6 +644,21 @@
         </div>
       </div>
     </div>
+
+    <!-- Confirm Reset Progress Modal -->
+    <div id="modal-confirm-reset" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title">
+      <div class="modal-card compact-card danger-card">
+        <div class="modal-kicker danger-text">CONFIRM RESET</div>
+        <h2 id="confirm-reset-title">Erase Voyage Progress?</h2>
+        <p class="modal-body-text">
+          This will permanently clear all unlocked levels, star ratings, high scores, and lifetime stats.
+        </p>
+        <div class="modal-actions">
+          <button id="btn-reset-cancel" class="btn btn-secondary" type="button">Keep Progress</button>
+          <button id="btn-reset-confirm" class="btn btn-danger-outline" type="button">Yes, Reset All</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Scripts loaded in dependency order so game runs cleanly via file:// or http:// -->

@@ -184,7 +184,8 @@
     victoryTotalScore: document.getElementById('victory-total-score'),
     modalShortcuts: document.getElementById('modal-shortcuts'),
     modalLog: document.getElementById('modal-log'),
-    captainsLogBody: document.getElementById('captains-log-body')
+    captainsLogBody: document.getElementById('captains-log-body'),
+    modalConfirmReset: document.getElementById('modal-confirm-reset')
   };
 
   // Instantiate AbacusRig
@@ -268,6 +269,7 @@
     el.modalVictory.classList.add('hidden');
     if (el.modalShortcuts) el.modalShortcuts.classList.add('hidden');
     if (el.modalLog) el.modalLog.classList.add('hidden');
+    if (el.modalConfirmReset) el.modalConfirmReset.classList.add('hidden');
   }
 
   function updateHomeStats() {
@@ -974,11 +976,22 @@
     });
     document.getElementById('btn-reset-progress').addEventListener('click', () => {
       Audio.playClick();
+      if (el.modalConfirmReset) {
+        el.modalConfirmReset.classList.remove('hidden');
+      }
+    });
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+      Audio.playClick();
+      el.modalConfirmReset.classList.add('hidden');
+    });
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      Audio.playClick();
       save = defaultSave();
       session.totalCampaignScore = 0;
       persistSave();
       updateHomeStats();
       renderLevelGrid();
+      el.modalConfirmReset.classList.add('hidden');
     });
 
     // Sound & Fullscreen (Global + HUD)
