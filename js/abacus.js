@@ -211,6 +211,37 @@
         trackEl.appendChild(beamEl);
         trackEl.appendChild(earthZone);
         colEl.appendChild(trackEl);
+
+        // Accessible per-column quick steppers (-1, +5, +1)
+        const stepperBar = document.createElement('div');
+        stepperBar.className = 'col-steppers';
+
+        const btnDec = document.createElement('button');
+        btnDec.type = 'button';
+        btnDec.className = 'col-step-btn';
+        btnDec.textContent = '−1';
+        btnDec.setAttribute('aria-label', `Decrease ${labels[c]} by 1`);
+        btnDec.addEventListener('click', () => this.adjustColumn(c, -1));
+
+        const btnFive = document.createElement('button');
+        btnFive.type = 'button';
+        btnFive.className = 'col-step-btn col-step-five';
+        btnFive.textContent = '5';
+        btnFive.setAttribute('aria-label', `Toggle ${labels[c]} heaven bead (5)`);
+        btnFive.addEventListener('click', () => this.toggleColumnHeaven(c));
+
+        const btnInc = document.createElement('button');
+        btnInc.type = 'button';
+        btnInc.className = 'col-step-btn';
+        btnInc.textContent = '+1';
+        btnInc.setAttribute('aria-label', `Increase ${labels[c]} by 1`);
+        btnInc.addEventListener('click', () => this.adjustColumn(c, 1));
+
+        stepperBar.appendChild(btnDec);
+        stepperBar.appendChild(btnFive);
+        stepperBar.appendChild(btnInc);
+        colEl.appendChild(stepperBar);
+
         this.container.appendChild(colEl);
 
         const domInfo = {
