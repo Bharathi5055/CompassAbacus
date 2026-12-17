@@ -51,6 +51,8 @@
     levelBonusScore: 0,
     totalCampaignScore: 0,
     mistakesThisLevel: 0,
+    mistakesThisChallenge: 0,
+    streak: 0,
     pressure: 0,
     timeLeft: 90,
     timeLimit: 90,
@@ -94,6 +96,7 @@
     hudTimer: document.getElementById('hud-timer'),
     hudTimerBar: document.getElementById('hud-timer-bar'),
     hudScore: document.getElementById('hud-score'),
+    hudStreak: document.getElementById('hud-streak'),
 
     // Chart / Mission
     challengeTypeBadge: document.getElementById('challenge-type-badge'),
@@ -300,7 +303,9 @@
     session.levelBaseScore = 0;
     session.levelBonusScore = 0;
     session.mistakesThisLevel = 0;
+    session.mistakesThisChallenge = 0;
     session.pressure = lvl.startPressure || 0;
+    updateStreakUI();
     loadChallenge(0);
   }
 
@@ -313,6 +318,7 @@
     session.paused = false;
     session.locked = false;
     session.hintUsed = false;
+    session.mistakesThisChallenge = 0;
     session.creepAccumulator = 0;
     session.stormAccumulator = 0;
     session.physicsAccumulator = 0;
@@ -572,9 +578,17 @@
     Audio.playSuccess();
 
     const basePts = 500 + lvl.id * 50;
+    if (session.mistakesThisChallenge === 0) {
+      session.streak += 1;
+    } else {
+      session.streak = 0;
+    }
+    const mult = getStreakMultiplier(session.streak);
+    updateStreakUI();
+
     const timeBonus = Math.round(session.timeLeft * 5);
     const hintPenalty = session.hintUsed ? 50 : 0;
-    const earnedBase = Math.max(100, basePts - hintPenalty);
+    const earnedBase = Math.round(Math.max(100, basePts - hintPenalty) * mult);
 
     session.levelBaseScore += earnedBase;
     session.levelBonusScore += timeBonus;
@@ -590,7 +604,7 @@
       persistSave();
     }
 
-    setFeedback(`✓ BEARING LOCKED! +${earnedBase + timeBonus} pts (Pressure vented -20 PSI)`, 'success');
+    setFeedback(`✓ BEARING LOCKED! +${earnedBase + timeBonus} pts (${mult}x streak · Pressure vented -20 PSI)`, 'success');
 
     setTimeout(() => {
       const nextIdx = session.currentChallengeIdx + 1;
@@ -602,8 +616,24 @@
     }, 1150);
   }
 
+  function getStreakMultiplier(streak) {
+    if (streak >= 5) return 2.0;
+    if (streak >= 3) return 1.5;
+    if (streak >= 2) return 1.25;
+    return 1.0;
+  }
+
+  function updateStreakUI() {
+    if (!el.hudStreak) return;
+    const mult = getStreakMultiplier(session.streak);
+    el.hudStreak.textContent = `${session.streak} (${mult.toFixed(mult % 1 === 0 ? 1 : 2)}x)`;
+  }
+
   function handleIncorrect(lvl, ch, currentTotal, currentDigits) {
     session.mistakesThisLevel += 1;
+    session.mistakesThisChallenge += 1;
+    session.streak = 0;
+    updateStreakUI();
     session.pressure += lvl.mistakePressure;
     Audio.playError();
     abacus.shake();

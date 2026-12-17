@@ -67,6 +67,7 @@ html, body {
 }
 
 .gold-text { color: var(--gold-400); }
+.teal-text { color: var(--teal-400); }
 .danger-text { color: var(--danger-500); }
 
 /* ==================== BACKDROP & STORM ==================== */
