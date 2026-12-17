@@ -160,15 +160,25 @@
         headerEl.appendChild(digitSpan);
         colEl.appendChild(headerEl);
 
-        // Optional column balance target indicator
-        const targetChip = document.createElement('div');
+        // Subbar: Soroban bead decomposition + optional column target
+        const subBar = document.createElement('div');
+        subBar.className = 'col-subbar';
+
+        const breakdownSpan = document.createElement('span');
+        breakdownSpan.className = 'col-breakdown';
+        breakdownSpan.textContent = '0+0';
+
+        const targetChip = document.createElement('span');
         targetChip.className = 'col-target-chip';
         if (this.targetColumns && typeof this.targetColumns[c] === 'number') {
           targetChip.textContent = `Target: ${this.targetColumns[c]}`;
         } else {
           targetChip.textContent = '';
         }
-        colEl.appendChild(targetChip);
+
+        subBar.appendChild(breakdownSpan);
+        subBar.appendChild(targetChip);
+        colEl.appendChild(subBar);
 
         // Brass rod track
         const trackEl = document.createElement('div');
@@ -249,6 +259,7 @@
           colEl,
           headerEl,
           digitSpan,
+          breakdownSpan,
           targetChip,
           miniNeedle: miniSvg.querySelector('.mini-needle'),
           heavenZone,
@@ -446,8 +457,13 @@
         dom.earthBeads[i].classList.toggle('active', isActive);
       }
 
-      const digit = (col.heaven ? 5 : 0) + col.earth;
+      const hVal = col.heaven ? 5 : 0;
+      const digit = hVal + col.earth;
       dom.digitSpan.textContent = String(digit);
+      if (dom.breakdownSpan) {
+        dom.breakdownSpan.textContent = `${hVal}+${col.earth}=${digit}`;
+        dom.breakdownSpan.classList.toggle('nonzero', digit > 0);
+      }
       if (dom.miniNeedle) {
         dom.miniNeedle.setAttribute('transform', `rotate(${digit * 36} 14 14)`);
       }

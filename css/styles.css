@@ -1165,12 +1165,31 @@ html, body {
   color: var(--gold-400);
 }
 
+.col-subbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 4px;
+  margin-bottom: 4px;
+}
+
+.col-breakdown {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--cream-400);
+}
+
+.col-breakdown.nonzero {
+  color: var(--gold-300);
+}
+
 .col-target-chip {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--teal-400);
-  margin-bottom: 4px;
-  min-height: 18px;
 }
 
 .col-target-chip.matched {
