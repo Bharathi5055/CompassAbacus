@@ -6,6 +6,8 @@
   'use strict';
 
   const STORAGE_KEY = 'compass_abacus_save_v1';
+  const FIXED_TIMESTEP = 1 / 60;
+  const MAX_FRAME_DELTA = 0.1;
   const LEVELS = global.CompassLevels;
   const Audio = global.CompassAudio;
 
@@ -57,6 +59,7 @@
     hintUsed: false,
     tickHandle: null,
     lastTickMs: 0,
+    physicsAccumulator: 0,
     creepAccumulator: 0,
     stormAccumulator: 0,
     gustPending: false,
@@ -311,6 +314,7 @@
     session.hintUsed = false;
     session.creepAccumulator = 0;
     session.stormAccumulator = 0;
+    session.physicsAccumulator = 0;
     session.gustPending = false;
     session.gustCountdown = 0;
 
@@ -423,30 +427,48 @@
     if (type === 'error') el.feedbackBanner.classList.add('error');
   }
 
-  // ---------- Game Loop (Timer, Pressure Creep, Storm Gusts) ----------
+  // ---------- Game Loop (Fixed-Timestep Physics: Timer, Pressure Creep, Storm Gusts) ----------
   function startLoop() {
     stopLoop();
-    session.lastTickMs = Date.now();
-    session.tickHandle = setInterval(onTick, 250);
+    session.lastTickMs = performance.now();
+    session.physicsAccumulator = 0;
+    const frame = (now) => {
+      onFrame(now);
+      if (session.tickHandle !== null) {
+        session.tickHandle = requestAnimationFrame(frame);
+      }
+    };
+    session.tickHandle = requestAnimationFrame(frame);
   }
 
   function stopLoop() {
-    if (session.tickHandle) {
-      clearInterval(session.tickHandle);
+    if (session.tickHandle !== null) {
+      cancelAnimationFrame(session.tickHandle);
       session.tickHandle = null;
     }
   }
 
-  function onTick() {
+  function onFrame(now) {
     if (session.paused || session.locked) {
-      session.lastTickMs = Date.now();
+      session.lastTickMs = now;
       return;
     }
 
-    const now = Date.now();
-    const dt = Math.min(1, (now - session.lastTickMs) / 1000);
+    const frameDt = Math.min(MAX_FRAME_DELTA, Math.max(0, (now - session.lastTickMs) / 1000));
     session.lastTickMs = now;
+    session.physicsAccumulator += frameDt;
 
+    while (session.physicsAccumulator >= FIXED_TIMESTEP) {
+      session.physicsAccumulator -= FIXED_TIMESTEP;
+      const alive = stepPhysics(FIXED_TIMESTEP);
+      if (!alive) {
+        return;
+      }
+    }
+    updateTimerUI();
+  }
+
+  function stepPhysics(dt) {
     const lvl = LEVELS[session.currentLevelIdx];
 
     // 1. Ledger Timer
@@ -455,11 +477,10 @@
       session.timeLeft = 0;
       updateTimerUI();
       triggerFail('LEDGER TIMER EXPIRED', 'Time Ran Out!', 'The ship’s ledger closed before the bearing was locked. Reset and try this challenge again.');
-      return;
+      return false;
     }
-    updateTimerUI();
 
-    // 2. Pressure Creep (Level 7 & 9 & 10)
+    // 2. Pressure Creep (Levels 7, 9, 10)
     if (lvl.pressureCreep > 0) {
       session.creepAccumulator += dt;
       if (session.creepAccumulator >= 5) {
@@ -468,7 +489,7 @@
         updatePressureUI();
         if (session.pressure >= 100) {
           triggerFail('BOILER OVERPRESSURE', 'Rig Locked at 100 PSI!', 'Steam pressure reached 100 PSI! Solve swiftly and avoid errors to keep pressure down.');
-          return;
+          return false;
         }
       }
     }
@@ -477,8 +498,8 @@
     if (lvl.storm) {
       session.stormAccumulator += dt;
 
-      // Occasional ambient lightning flash
-      if (Math.random() < 0.03) {
+      // Occasional ambient lightning flash (~once every ~10s on average)
+      if (Math.random() < 0.1 * dt) {
         triggerLightning();
       }
 
@@ -499,6 +520,7 @@
         }
       }
     }
+    return true;
   }
 
   function triggerLightning() {
@@ -658,7 +680,8 @@
 
   function resumeGame() {
     session.paused = false;
-    session.lastTickMs = Date.now();
+    session.lastTickMs = performance.now();
+    session.physicsAccumulator = 0;
     abacus.setLocked(false);
     el.modalPause.classList.add('hidden');
   }
