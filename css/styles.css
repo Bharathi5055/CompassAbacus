@@ -1682,6 +1682,25 @@ html, body {
 .log-status-open { color: var(--gold-400); font-weight: 700; }
 .log-status-lock { color: var(--cream-400); }
 
+.volume-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(4, 13, 25, 0.65);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  font-size: 0.9rem;
+  color: var(--cream-200);
+}
+
+.volume-control-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--gold-400);
+  cursor: pointer;
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 
 @media (max-width: 1220px) {

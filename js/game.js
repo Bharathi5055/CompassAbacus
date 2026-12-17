@@ -193,6 +193,18 @@
   // ---------- Initialization ----------
   function init() {
     buildCompassTicks();
+    const slider = document.getElementById('volume-slider');
+    const volText = document.getElementById('volume-value');
+    if (slider && volText) {
+      const pct = Math.round(Audio.volume * 100);
+      slider.value = String(pct);
+      volText.textContent = `${pct}%`;
+      slider.addEventListener('input', () => {
+        const val = Number(slider.value) / 100;
+        Audio.setVolume(val);
+        volText.textContent = `${slider.value}%`;
+      });
+    }
     syncSoundIcons();
     updateHomeStats();
     renderLevelGrid();
@@ -1001,7 +1013,7 @@
         if (session.locked || session.paused || session.steamValveUsed || session.pressure <= 0) return;
         session.steamValveUsed = true;
         session.pressure = Math.max(0, session.pressure - 25);
-        Audio.playClick();
+        Audio.playSteamVent();
         updatePressureUI();
         setFeedback('💨 Emergency Steam Valve released! Boiler pressure dropped by 25 PSI.', 'success');
       });
