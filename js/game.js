@@ -966,6 +966,11 @@
       el.btnHint.disabled = true;
       el.hintBanner.textContent = `💡 ${ch.hint}`;
       el.hintBanner.classList.remove('hidden');
+
+      const targetCols = ch.mode === 'columns'
+        ? ch.targetColumns
+        : String(ch.targetTotal).padStart(abacus.columnCount, '0').split('').map(Number);
+      abacus.highlightTargetDiff(targetCols);
     });
 
     // Briefing Modal

@@ -485,6 +485,21 @@
       });
     }
 
+    highlightTargetDiff(targetDigits) {
+      if (!Array.isArray(targetDigits)) return;
+      const current = this.getColumnDigits();
+      this.domCols.forEach((dom, idx) => {
+        if (!dom.colEl) return;
+        const needsChange = current[idx] !== targetDigits[idx];
+        dom.colEl.classList.toggle('hint-pulse', needsChange);
+      });
+      setTimeout(() => {
+        this.domCols.forEach((dom) => {
+          if (dom.colEl) dom.colEl.classList.remove('hint-pulse');
+        });
+      }, 2600);
+    }
+
     _updateAllVisuals() {
       for (let c = 0; c < this.domCols.length; c++) {
         this._updateColumnVisual(c);
