@@ -258,6 +258,7 @@
             <h2>Select Your Voyage</h2>
           </div>
           <div class="header-actions">
+            <button id="btn-captains-log" class="btn btn-outline" type="button">📋 Captain's Log</button>
             <button id="btn-reset-progress" class="btn btn-danger-outline" title="Reset saved progress">Reset Progress</button>
             <button id="btn-back-from-levels" class="btn btn-secondary">← Home</button>
           </div>
@@ -609,6 +610,30 @@
         </div>
         <div class="modal-actions">
           <button id="btn-shortcuts-close" class="btn btn-primary" type="button">Got It ⚓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Captain's Log / Ship Manifest Modal -->
+    <div id="modal-log" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="log-title">
+      <div class="modal-card log-card">
+        <div class="modal-kicker">HMS MERIDIAN · SHIP MANIFEST</div>
+        <h2 id="log-title">Captain's Voyage Log</h2>
+        <div class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Voyage</th>
+                <th>Status</th>
+                <th>Stars</th>
+                <th>Best Score</th>
+              </tr>
+            </thead>
+            <tbody id="captains-log-body"></tbody>
+          </table>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-log-close" class="btn btn-primary" type="button">Close Log</button>
         </div>
       </div>
     </div>

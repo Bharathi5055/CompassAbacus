@@ -1639,6 +1639,49 @@ html, body {
   font-weight: 700;
 }
 
+.log-card {
+  max-width: 720px;
+}
+
+.log-table-wrap {
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-radius: 12px;
+  background: rgba(4, 13, 25, 0.65);
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.log-table th,
+.log-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.log-table th {
+  position: sticky;
+  top: 0;
+  background: var(--navy-900);
+  color: var(--teal-400);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.log-table tr:last-child td {
+  border-bottom: none;
+}
+
+.log-status-done { color: var(--teal-400); font-weight: 700; }
+.log-status-open { color: var(--gold-400); font-weight: 700; }
+.log-status-lock { color: var(--cream-400); }
+
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 
 @media (max-width: 1220px) {

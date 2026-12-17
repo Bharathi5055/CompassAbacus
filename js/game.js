@@ -182,7 +182,9 @@
 
     modalVictory: document.getElementById('modal-victory'),
     victoryTotalScore: document.getElementById('victory-total-score'),
-    modalShortcuts: document.getElementById('modal-shortcuts')
+    modalShortcuts: document.getElementById('modal-shortcuts'),
+    modalLog: document.getElementById('modal-log'),
+    captainsLogBody: document.getElementById('captains-log-body')
   };
 
   // Instantiate AbacusRig
@@ -237,6 +239,7 @@
     el.modalComplete.classList.add('hidden');
     el.modalVictory.classList.add('hidden');
     if (el.modalShortcuts) el.modalShortcuts.classList.add('hidden');
+    if (el.modalLog) el.modalLog.classList.add('hidden');
   }
 
   function updateHomeStats() {
@@ -256,6 +259,27 @@
     if (el.homeBestStreak) {
       el.homeBestStreak.textContent = String(save.bestStreak || 0);
     }
+  }
+
+  function renderCaptainsLog() {
+    if (!el.captainsLogBody) return;
+    el.captainsLogBody.innerHTML = LEVELS.map((lvl) => {
+      const done = save.completedLevels.includes(lvl.id);
+      const unlocked = lvl.id <= save.unlockedLevel;
+      const stars = save.levelStars[lvl.id] || 0;
+      const score = save.levelBestScores[lvl.id] || 0;
+      const statusCls = done ? 'log-status-done' : unlocked ? 'log-status-open' : 'log-status-lock';
+      const statusTxt = done ? 'Cleared' : unlocked ? 'Ready' : 'Locked';
+      const starsTxt = done ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '☆☆☆';
+      return `
+        <tr>
+          <td><strong>Lv ${lvl.id}:</strong> ${lvl.title}</td>
+          <td class="${statusCls}">${statusTxt}</td>
+          <td class="gold-text">${starsTxt}</td>
+          <td>${score > 0 ? score.toLocaleString() : '—'}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function renderLevelGrid() {
@@ -1086,6 +1110,17 @@
     document.getElementById('btn-shortcuts-close').addEventListener('click', () => {
       Audio.playClick();
       el.modalShortcuts.classList.add('hidden');
+    });
+
+    // Captain's Log modal
+    document.getElementById('btn-captains-log').addEventListener('click', () => {
+      Audio.playClick();
+      renderCaptainsLog();
+      el.modalLog.classList.remove('hidden');
+    });
+    document.getElementById('btn-log-close').addEventListener('click', () => {
+      Audio.playClick();
+      el.modalLog.classList.add('hidden');
     });
 
     // Keyboard shortcuts: Enter submits, Escape pauses/resumes, rods 1-4 + arrows
