@@ -110,6 +110,7 @@
 
     // Azimuth Compass
     compassTicks: document.getElementById('compass-ticks'),
+    compassDeltaBadge: document.getElementById('compass-delta-badge'),
     compassReadout: document.getElementById('compass-readout'),
     compassLiveNeedle: document.getElementById('compass-live-needle'),
     compassTargetMarker: document.getElementById('compass-target-marker'),
@@ -365,6 +366,7 @@
 
     // Compass target marker
     const targetDeg = ((ch.azimuthTarget % 360) + 360) % 360;
+    session.currentTargetDeg = targetDeg;
     el.compassTargetMarker.setAttribute('transform', `rotate(${targetDeg} 120 120)`);
     el.compassTargetLabel.innerHTML = `<i class="dot-teal"></i> Target: ${String(targetDeg).padStart(3, '0')}°`;
 
@@ -384,6 +386,17 @@
     const deg = ((rigState.total % 360) + 360) % 360;
     el.compassReadout.textContent = `${String(deg).padStart(3, '0')}°`;
     el.compassLiveNeedle.setAttribute('transform', `rotate(${deg} 120 120)`);
+
+    if (el.compassDeltaBadge && typeof session.currentTargetDeg === 'number') {
+      let diff = (session.currentTargetDeg - deg + 540) % 360 - 180;
+      if (diff === 0) {
+        el.compassDeltaBadge.textContent = '✓ ALIGNED';
+        el.compassDeltaBadge.classList.add('aligned');
+      } else {
+        el.compassDeltaBadge.classList.remove('aligned');
+        el.compassDeltaBadge.textContent = diff > 0 ? `+${diff}° CW` : `${Math.abs(diff)}° CCW`;
+      }
+    }
   }
 
   function updatePressureUI() {
